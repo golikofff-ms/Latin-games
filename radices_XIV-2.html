@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radices Linguarum XIV</title>
+<meta name="claude:search" content="Учебная онлайн-игра по латыни, лексика XIV раздела. Студент соединяет русские, английские и немецкие дериваты с латинскими корнями на трёх уровнях. Есть подсказки, интересные факты и итоговый экран с баллом, временем и уникальным номером.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Fira+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a herbarium plate. Derivatives are leaves on the left, Latin roots are the roots on the right; the tree grows as words are connected. */
+:root{
+  --paper:#eaeee2; --card:#f6f8f1; --ink:#17231c; --muted:#52605a; --line:#b9c4b4;
+  --moss:#2f6a45; --moss-soft:#d5e6d6; --root:#7a5230; --rose:#a63d40; --rose-soft:#f0d6d4; --gold:#a8791f; --gold-soft:#efe2bd;
+  --display:'Cormorant Garamond',Georgia,serif; --body:'Fira Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#101812; --card:#18231b; --ink:#e7eee2; --muted:#a2b0a6; --line:#33443a;
+  --moss:#7cc58f; --moss-soft:#1f3b29; --root:#d1a06c; --rose:#ec8b8b; --rose-soft:#43201f; --gold:#e2b658; --gold-soft:#3b3017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#101812; --card:#18231b; --ink:#e7eee2; --muted:#a2b0a6; --line:#33443a;
+  --moss:#7cc58f; --moss-soft:#1f3b29; --root:#d1a06c; --rose:#ec8b8b; --rose-soft:#43201f; --gold:#e2b658; --gold-soft:#3b3017; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--body);padding-block:12px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.05}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;border-bottom:1.5px solid var(--ink);padding-bottom:10px}
+.brand{font:700 26px/1 var(--display);letter-spacing:.04em}
+.brand small{display:block;font:500 11px var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font:500 12px var(--body);letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.pill.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pill.done{background:var(--moss-soft);color:var(--moss);border-color:var(--moss)}
+.stats{display:flex;gap:16px;font:500 15px var(--mono);font-variant-numeric:tabular-nums}
+.stats b{font-weight:500;color:var(--moss)}
+.screen{display:flex;flex-direction:column;gap:16px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h2{font-size:clamp(34px,6vw,56px);font-weight:700}
+.hero p{margin:8px 0 0;color:var(--muted);max-width:52ch}
+.rules{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.rules li{padding-left:22px;position:relative}
+.rules li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border-radius:0 9px 0 9px;background:var(--moss)}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:18px;max-width:420px}
+.field label{font:600 12px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.field input{font:500 18px var(--body);padding:12px 14px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:4px}
+.btn{font:600 15px var(--body);letter-spacing:.04em;padding:12px 22px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:4px;min-height:44px}
+.btn:hover{background:var(--moss);border-color:var(--moss);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--moss-soft);color:var(--ink);border-color:var(--moss)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.err{color:var(--rose);font-size:14px;min-height:1.4em;margin:0}
+.plate{border:1.5px solid var(--ink);background:var(--card);padding:12px;display:flex;justify-content:center}
+.plate svg{width:100%;max-width:260px;height:auto;display:block}
+.leaf{fill:none;stroke:var(--line);stroke-width:1.5;transition:fill .3s,stroke .3s}
+.leaf.ok{fill:var(--moss);stroke:var(--moss)}
+.leaf.shown{fill:var(--gold);stroke:var(--gold)}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:start}
+.lvhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.lvhead h2{font-size:30px}
+.lvhead span{font:500 13px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.how{margin:2px 0 0;color:var(--muted);font-size:14px}
+.board{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(34px,10vw,110px);margin-top:12px}
+.col{display:flex;flex-direction:column;gap:10px}
+.coltitle{font:600 11px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.card,.chip{position:relative;text-align:left;border:1.5px solid var(--ink);background:var(--card);border-radius:4px;padding:10px 12px;min-height:46px;display:flex;flex-direction:column;justify-content:center;gap:1px;transition:background .15s,border-color .15s,transform .15s}
+.card b{font:600 18px/1.2 var(--body);overflow-wrap:anywhere}
+.card em{font:italic 500 13px var(--body);color:var(--muted);overflow-wrap:anywhere}
+.card:hover:not(:disabled),.chip:hover:not(:disabled){background:var(--moss-soft)}
+.card[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.card.ok{background:var(--moss-soft);border-color:var(--moss)}
+.card.shown{background:var(--gold-soft);border-color:var(--gold)}
+.card:disabled,.chip.dim{cursor:default}
+.chip{border-color:var(--root);padding:9px 12px}
+.chip b{font:700 20px/1.1 var(--display);color:var(--root);font-style:italic;overflow-wrap:anywhere}
+.chip span{font-size:13px;color:var(--muted)}
+.card.shake,.chip.shake{animation:shake .4s;border-color:var(--rose);background:var(--rose-soft)}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.lines{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.ln{fill:none;stroke-width:2.5;stroke-linecap:round}
+.ln.ok{stroke:var(--moss)}.ln.shown{stroke:var(--gold);stroke-dasharray:6 5}.ln.bad{stroke:var(--rose);stroke-dasharray:3 6}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.say{margin:0;min-height:3.1em;padding:10px 14px;border-left:4px solid var(--line);background:var(--card);font-size:15px}
+.say.good{border-color:var(--moss)}.say.bad{border-color:var(--rose)}.say.info{border-color:var(--gold)}
+.fact{margin-top:10px;padding:12px 14px;border:1.5px dashed var(--moss);background:var(--card);font-size:15px}
+.fact h3{font:600 12px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--moss);margin-bottom:4px}
+.fact p{margin:0}
+.side{display:flex;flex-direction:column;gap:10px;position:sticky;top:12px}
+.sidecap{font:italic 500 15px var(--display);text-align:center;color:var(--muted);margin:0}
+.inter{max-width:640px;margin:20px auto;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.inter h2{font-size:clamp(30px,5vw,46px)}
+.big{font:700 54px/1 var(--display);color:var(--moss)}
+.cert{max-width:600px;margin:0 auto;width:100%;border:2px solid var(--ink);background:var(--card);padding:22px clamp(16px,4vw,30px);display:flex;flex-direction:column;gap:14px;outline:1px solid var(--ink);outline-offset:-8px}
+.cert header{text-align:center;display:flex;flex-direction:column;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.cert header small{font:600 11px var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.cert header h2{font-size:34px}
+.cname{font:700 30px/1.1 var(--display);text-align:center;overflow-wrap:anywhere}
+.scorebox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.scorebox div{border:1px solid var(--line);padding:8px 4px}
+.scorebox b{display:block;font:500 24px var(--mono);font-variant-numeric:tabular-nums}
+.scorebox span{font:600 10px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.verdict{margin:0;font:italic 500 18px/1.3 var(--display);text-align:center}
+.lv{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.lv div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding-bottom:3px}
+.lv b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
+.cert h3{font:600 12px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.cert ul{margin:4px 0 0;padding-left:18px;font-size:14px}
+.code{font:500 17px var(--mono);text-align:center;border:1.5px solid var(--ink);padding:8px;letter-spacing:.04em;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:13px;color:var(--muted)}
+.cert footer{text-align:center;font:600 12px var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--root);padding-top:8px;border-top:1px solid var(--line)}
+.shot{text-align:center;color:var(--muted);font-size:14px;margin:0}
+.foot{text-align:center;color:var(--muted);font:600 11px var(--body);letter-spacing:.22em;text-transform:uppercase}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.play{grid-template-columns:1fr}.side{position:static;flex-direction:row;align-items:center;order:-1}.side svg{max-width:120px}.plate{padding:6px}.side .sidecap{text-align:left}}
+@media (max-width:420px){.card b{font-size:16px}.chip b{font-size:18px}.card,.chip{padding:8px 9px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="brand">Radices Linguarum<small>Латинские дериваты · раздел XIV</small></div>
+    <div class="pills" id="pills" aria-label="Уровни"></div>
+    <div class="stats" aria-live="off"><span>Баллы <b id="st-score">0</b></span><span>Время <b id="st-time">00:00</b></span></div>
+  </div>
+
+  <section class="screen" id="s-start">
+    <div class="hero">
+      <div>
+        <h2>Найди корень каждого слова</h2>
+        <p>Соедини производное слово с латинским корнем из списка. Три уровня идут один за другим: русские дериваты, английские, затем немецкие.</p>
+        <ul class="rules">
+          <li>Выбери слово слева, затем корень справа. Ответ проверяется сразу.</li>
+          <li>Правильно с первой попытки: 1 балл, со второй: 0,5, с третьей: 0,25.</li>
+          <li>Подсказка стоит 0,25 балла. После каждого ответа есть интересный факт.</li>
+          <li>В конце получишь экран с баллом, временем и номером. Сделай скриншот и отправь преподавателю.</li>
+        </ul>
+        <div class="field">
+          <label for="name">Имя и фамилия</label>
+          <input id="name" type="text" autocomplete="name" maxlength="60" placeholder="Например, Анна Иванова">
+          <p class="err" id="name-err" role="alert"></p>
+        </div>
+        <button class="btn" id="go" type="button">Начать игру</button>
+      </div>
+      <div class="plate"><svg id="tree0" viewBox="0 0 200 250" role="img" aria-label="Дерево, на котором вырастут листья по мере решения"></svg></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-inter" hidden>
+    <div class="inter">
+      <h2 id="i-title"></h2>
+      <p id="i-text" style="margin:0;color:var(--muted);max-width:50ch"></p>
+      <div class="big" id="i-big" hidden></div>
+      <button class="btn" id="i-go" type="button"></button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-play" hidden>
+    <div class="play">
+      <div>
+        <div class="lvhead"><h2 id="p-title"></h2><span id="p-round"></span></div>
+        <p class="how">Нажми на слово слева, потом на его латинский корень справа. У одного корня может быть несколько слов.</p>
+        <div class="board" id="board">
+          <svg class="lines" id="lines" aria-hidden="true"></svg>
+          <div class="col"><div class="coltitle" id="c-left"></div><div class="col" id="left"></div></div>
+          <div class="col"><div class="coltitle">Латинские корни</div><div class="col" id="right"></div></div>
+        </div>
+        <div class="tools">
+          <button class="btn ghost" id="hint" type="button" disabled>Подсказка (−0,25)</button>
+          <button class="btn" id="next" type="button" hidden>Дальше</button>
+        </div>
+        <p class="say info" id="say" role="status" aria-live="polite">Выбери слово слева.</p>
+        <div class="fact" id="fact" hidden><h3>Интересный факт</h3><p id="fact-t"></p></div>
+      </div>
+      <aside class="side"><div class="plate"><svg id="tree1" viewBox="0 0 200 250" role="img" aria-label="Дерево прогресса"></svg></div><p class="sidecap" id="tree-cap"></p></aside>
+    </div>
+  </section>
+
+  <section class="screen" id="s-final" hidden>
+    <article class="cert" id="cert">
+      <header><small>Латинские дериваты · раздел XIV</small><h2>Radices Linguarum</h2></header>
+      <div class="cname" id="f-name"></div>
+      <div class="scorebox">
+        <div><b id="f-score"></b><span id="f-of">баллов из 54</span></div>
+        <div><b id="f-time"></b><span>время</span></div>
+        <div><b id="f-run"></b><span>прохождение</span></div>
+      </div>
+      <p class="verdict" id="f-verdict"></p>
+      <div class="lv" id="f-levels"></div>
+      <div id="f-work"></div>
+      <div class="code" id="f-code"></div>
+      <div class="meta"><span id="f-date"></span><span>Лексика XIV раздела</span></div>
+      <footer>Автор · Magistra M.S.</footer>
+    </article>
+    <p class="shot">Сделай скриншот этого экрана и отправь преподавателю.</p>
+    <div style="display:flex;justify-content:center"><button class="btn ghost" id="again" type="button">Пройти заново</button></div>
+  </section>
+  <div class="foot">Magistra M.S.</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+
+/* Латинский минимум из задания */
+var ROOTS={
+ cogo:["cogo","сгонять, принуждать"],conficio:["conficio","совершать, заканчивать"],cor:["cor, cordis","сердце"],
+ deus:["deus, i","бог"],divido:["divido","разделять"],educo:["educo","воспитывать"],expono:["expono","выкладывать, выставлять"],
+ extremus:["extremus","крайний"],incolo:["incolo","жить, населять"],jacio:["jacio","бросать"],malo:["malo, malle","больше хотеть"],
+ natio:["natio, onis","племя, народ"],neco:["neco","убивать"],pastor:["pastor, oris","пастух"],sapiens:["sapiens, ntis","мудрый, разумный"],
+ servo:["servo","наблюдать, сохранять"],socius:["socius, i","союзник"],statuo:["statuo","ставить; решать"],
+ super:["super","вверх, на; над"],trans:["trans","через, по ту сторону"],urbs:["urbs, urbis","город"]
+};
+var ROOTKEYS=Object.keys(ROOTS);
+
+/* [номер, язык, слово, корень, подсказка, факт] */
+var LEVELS=[
+ {id:"ru",name:"Русские дериваты",short:"RU",words:[
+  [1,"ru","коагуляция","cogo","Свёртывание жидкости, например крови.","Coagulare значит «свёртывать». Глагол восходит к cogo, то есть co-agere, «сгонять вместе»."],
+  [2,"ru","конфета","conficio","Сладость.","Conficere значит «приготовить, довести до конца». Из него вышло итальянское confetto, а затем и «конфета»."],
+  [3,"ru","куражиться","cor","Храбриться, вести себя дерзко.","Французское courage, «храбрость», происходит от cor, «сердце». Храбрость, по мнению римлян, живёт в сердце."],
+  [4,"ru","деизм","deus","Вера в бога-творца, который не вмешивается в мир.","Деизм был модным учением у просветителей XVIII века. Корень тот же, что в слове «дивный»: deus, «бог»."],
+  [5,"ru","дивизия","divido","Крупное воинское соединение.","Divisio значит «разделение»: дивизия — часть армии, на которую армия «разделена»."],
+  [6,"ru","дивиденд","divido","Доля прибыли, которую получает акционер.","Dividendum значит «то, что подлежит разделу». В математике так называют делимое."],
+  [7,"ru","экспонат","expono","Предмет, выставленный в музее.","Exponere значит «выставлять». Экспонат — буквально «выставленное»."],
+  [8,"ru","экстремист","extremus","Сторонник крайних мер.","Extremus — «крайний, самый дальний». В математике есть и экстремум, самое крайнее значение функции."],
+  [9,"ru","проект","jacio","Замысел, план. Приставка pro- значит «вперёд».","Proicere — «бросать вперёд». Проект — мысль, брошенная вперёд, в будущее."],
+  [10,"ru","нация","natio","Народ с общей историей и культурой.","Natio значит «племя, народ» и связано с nasci, «рождаться»: нация — «рождённые вместе»."],
+  [11,"ru","пастор","pastor","Священник в протестантской церкви.","Pastor — «пастух». Священник «пасёт» свою паству, как пастух стадо."],
+  [12,"ru","консерватор","servo","Сторонник сохранения традиций.","Conservare — «сохранять». Банки консервов тоже «сохраняют» еду."],
+  [13,"ru","социализм","socius","Учение об общественной собственности.","Socius — «союзник, товарищ». Тот же корень у слов «социум», «социальный» и «ассоциация»."],
+  [14,"ru","статуя","statuo","Скульптура человека или животного.","Statua — «поставленное, воздвигнутое» от statuere, «ставить»."],
+  [15,"ru","суперобложка","super","Обложка поверх переплёта книги.","Super значит «над, сверху»: суперобложка лежит поверх основного переплёта."],
+  [16,"ru","транспорт","trans","Перевозка людей и грузов.","Trans + portare: «переносить через». Транспорт переносит на другую сторону."],
+  [17,"ru","урбанизм","urbs","Наука о городах и городской среде.","Urbs — «город». Римляне говорили просто Urbs, когда имели в виду Рим."],
+  [55,"ru","некролог","neco","Статья или объявление о смерти человека.","Греч. nekros — «мёртвый». Оно родственно лат. neco, «убивать»: корень общий, индоевропейский, со значением «смерть»."],
+  [56,"ru","некромант","neco","Тот, кто вызывает души мёртвых.","Греч. nekros + manteia, «гадание»: некромантия — гадание по мёртвым. Корень родствен лат. neco."],
+  [57,"ru","некроз","neco","Омертвение участка ткани.","Греч. nekrosis — «омертвение». В латыни родственные слова: nex, «насильственная смерть», и neco."]
+ ]},
+ {id:"en",name:"Английские дериваты",short:"EN",words:[
+  [18,"en","cogent","cogo","Убедительный, веский (довод).","Cogere значит «принуждать». Убедительный довод как будто «принуждает» с ним согласиться."],
+  [19,"en","confection","conficio","Кондитерское изделие.","Confectionery — «кондитерская». Конфета — «доведённое до готовности» лакомство."],
+  [20,"en","courage","cor","Храбрость.","Cœur по-французски «сердце», и courage — «то, что в сердце». Оба слова от cor."],
+  [21,"en","cordial","cor","Сердечный, искренний.","Cordial значит «идущий от сердца». Accord, «согласие», тоже отсюда: ad + cor."],
+  [22,"en","deify","deus","Обожествлять.","Deificare = deus + facere, «делать богом»."],
+  [23,"en","dividend","divido","Доля прибыли акционера; в математике — делимое.","Это то же dividendum, что и в русском слове. Divide, «делить», — родственное."],
+  [24,"en","educate","educo","Обучать, воспитывать.","Educare значит «воспитывать, вскармливать». Образование начиналось с воспитания ребёнка."],
+  [25,"en","expose","expono","Выставлять напоказ, разоблачать.","Ex + ponere: «выставлять». От того же глагола русская «экспозиция»."],
+  [26,"en","extremity","extremus","Крайность; крайняя точка.","Extremus — превосходная степень от exterus, «внешний»: самый внешний, самый крайний."],
+  [27,"en","jet","jacio","Струя; реактивный самолёт.","Слово пришло через французское jeter, «бросать», от iactare. Jet — «выброшенная струя»."],
+  [28,"en","nation","natio","Страна, народ.","Nation связано с nasci, «рождаться». Рядом английское native, «уроженец»."],
+  [29,"en","pastoral","pastor","Пастушеский, сельский.","Пастораль — жанр поэзии о жизни пастухов. Pasture, «пастбище», тоже из этой семьи."],
+  [30,"en","savant","sapiens","Учёный человек. Слово пришло из французского.","Французское savoir, «знать», восходит к sapere. Оно значило и «иметь вкус», и «быть разумным»."],
+  [31,"en","sapient","sapiens","Мудрый, разумный.","Научное название нашего вида Homo sapiens, «человек разумный», ввёл Карл Линней."],
+  [32,"en","conserve","servo","Сохранять; также варенье.","Conserve в английском — ещё и «варенье»: фрукты «сохранены» сахаром."],
+  [33,"en","society","socius","Общество.","Societas значит «товарищество». Society — сообщество «союзников»."],
+  [34,"en","statute","statuo","Закон, устав.","Statutum — «установленное». Закон как то, что «поставлено» государством."],
+  [35,"en","supervise","super","Надзирать, руководить.","Super + videre: «смотреть сверху». Supervisor — надзиратель, начальник смены."],
+  [36,"en","translate","trans","Переводить с языка на язык.","Translatus — «перенесённый» (trans + ferre). Перевод переносит смысл через границу языков."],
+  [37,"en","urbanity","urbs","Вежливость, изысканные манеры.","Urbanus — «городской». Римляне считали горожан обходительнее деревенских жителей."],
+  [58,"en","necrosis","neco","Омертвение ткани (медицинский термин).","Слово греческое, но корень nek- общий с лат. neco и nex, «смерть»: так мы видим родство языков."]
+ ]},
+ {id:"de",name:"Немецкие дериваты",short:"DE",words:[
+  [38,"de","Koagulation","cogo","Свёртывание.","Научный термин: в немецком слово встречается в химии и медицине."],
+  [39,"de","Konfektion","conficio","Готовая одежда.","Konfektion — «производство готовой одежды»: вещь «закончена» (conficere) на фабрике."],
+  [40,"de","kordial","cor","Сердечный.","Книжное слово. Немецкое Herz, «сердце», родственно cor: корень общий, индоевропейский."],
+  [41,"de","Deismus","deus","Учение о боге-творце.","Deus родственен греческому Zeus: оба слова восходят к индоевропейскому корню со значением «небо, сиять»."],
+  [42,"de","Division","divido","Дивизия; деление.","В немецком Division — и воинская часть, и арифметическое деление."],
+  [43,"de","Exposition","expono","Выставка; изложение.","В драме Exposition — начало пьесы, где зрителю «выкладывают» исходные обстоятельства."],
+  [44,"de","Extremität","extremus","Конечность.","Extremitäten — «конечности» тела: руки и ноги, крайние части тела."],
+  [45,"de","Projekt","jacio","Проект.","Тот же proicere, «бросать вперёд»."],
+  [46,"de","Nation","natio","Нация.","Из nasci, «рождаться», вышли и Nation, и Natur, «природа»."],
+  [47,"de","Pastor","pastor","Пастор, священник.","В Северной Германии Pastor — обычное слово для лютеранского священника."],
+  [48,"de","konservieren","servo","Сохранять, консервировать.","Die Konserve — консервная банка. «Musik aus der Konserve» — музыка в записи."],
+  [49,"de","Sozietät","socius","Товарищество, объединение партнёров.","Юристы и врачи в Германии работают в Sozietät. Партнёр по-латыни — socius."],
+  [50,"de","Statut","statuo","Устав.","Statut — «устав» организации. Родственное слово: Statue, «статуя»."],
+  [51,"de","Statue","statuo","Статуя.","Для того же слова есть немецкий вариант: Standbild, «стоящая картина»."],
+  [52,"de","Transport","trans","Перевозка.","Trans + portare — «нести через». Transporter — фургон."],
+  [53,"de","Urbanität","urbs","Городская утончённость.","Urbanitas — «столичная обходительность»: так римляне называли манеры жителей Рима."],
+  [54,"de","Supermarkt","super","Магазин самообслуживания.","Super — «над, сверх»: «сверхмагазин», где всё есть под одной крышей."],
+  [59,"de","Nekrose","neco","Омертвение ткани.","Медицинский термин из греческого nekros. С латинским neco, «убивать», у него общий корень."]
+ ]}
+];
+
+/* ---------- состояние ---------- */
+var S=null, tickId=null, ALLW=[];
+LEVELS.forEach(function(L){L.words.forEach(function(w){ALLW.push({id:w[0],lang:w[1],text:w[2],root:w[3],hint:w[4],fact:w[5],lvl:L.id})})});
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function fmt(n){return (Math.round(n*100)/100).toString().replace(".",",")}
+function pad(n){return n<10?"0"+n:""+n}
+function clock(ms){var s=Math.floor(ms/1000);return pad(Math.floor(s/60))+":"+pad(s%60)}
+function show(id){["s-start","s-inter","s-play","s-final"].forEach(function(s){$(s).hidden=(s!=="s-"+id)});window.scrollTo(0,0)}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+
+/* ---------- дерево ---------- */
+function drawTree(svg){
+  var h='<path d="M100 214 C98 190 102 160 100 126" stroke="var(--root)" stroke-width="9" fill="none" stroke-linecap="round"/>'
+   +'<path d="M100 166 C86 156 78 146 70 134 M100 150 C114 140 124 130 132 118" stroke="var(--root)" stroke-width="4" fill="none" stroke-linecap="round"/>'
+   +'<line x1="12" y1="214" x2="188" y2="214" stroke="var(--ink)" stroke-width="1.5"/>'
+   +'<path d="M100 214 C92 226 80 232 62 238 M100 214 C108 228 122 232 140 238 M100 214 C100 228 98 236 96 244 M96 218 C84 222 70 222 50 224 M104 218 C118 222 132 222 150 224" stroke="var(--root)" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  for(var i=0;i<ALLW.length;i++){
+    var a=i*2.399963, r=Math.sqrt((i+.6)/(ALLW.length+.6)), x=100+Math.cos(a)*r*80, y=84+Math.sin(a)*r*60;
+    h+='<ellipse class="leaf" id="'+svg.id+'-l'+i+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="8.5" ry="5.6" transform="rotate('+Math.round(a*57.3%180)+' '+x.toFixed(1)+' '+y.toFixed(1)+')"/>';
+  }
+  svg.innerHTML=h;
+}
+function leafIndex(id){for(var i=0;i<ALLW.length;i++){if(ALLW[i].id===id)return i}return 0}
+function paintTree(){
+  ["tree0","tree1"].forEach(function(t){
+    ALLW.forEach(function(w,i){var e=$(t+"-l"+i);if(!e)return;var st=S&&S.res[w.id];e.setAttribute("class","leaf"+(st?(st.shown?" shown":" ok"):""))});
+  });
+}
+
+/* ---------- верхняя панель ---------- */
+function pills(){
+  var p=$("pills");p.textContent="";
+  LEVELS.forEach(function(L,i){
+    var c="pill";if(S){if(i<S.lv)c+=" done";else if(i===S.lv)c+=" on"}
+    p.appendChild(el("span",c,(i+1)+" · "+L.short));
+  });
+}
+function total(){var t=0;for(var k in S.res)t+=S.res[k].pts;return t}
+function updStats(){$("st-score").textContent=S?fmt(total()):"0";$("st-time").textContent=S?clock((S.end||Date.now())-S.t0):"00:00"}
+
+/* ---------- старт ---------- */
+function start(){
+  var n=$("name").value.replace(/\s+/g," ").trim();
+  if(n.length<2){$("name-err").textContent="Введи имя и фамилию, чтобы преподаватель узнал твою работу.";$("name").focus();return}
+  $("name-err").textContent="";
+  S={name:n,lv:0,round:0,rounds:[],res:{},t0:Date.now(),end:0,wrong:{}};
+  clearInterval(tickId);tickId=setInterval(updStats,1000);
+  paintTree();pills();updStats();
+  enterLevel(0);
+}
+function chunk(arr){var n=Math.ceil(arr.length/6),out=[],i=0,size=Math.ceil(arr.length/n);while(i<arr.length){out.push(arr.slice(i,i+size));i+=size}return out}
+function enterLevel(i){
+  S.lv=i;S.round=0;
+  var words=shuffle(ALLW.filter(function(w){return w.lvl===LEVELS[i].id}));
+  S.rounds=chunk(words);pills();
+  $("i-title").textContent="Уровень "+(i+1)+". "+LEVELS[i].name;
+  var txt=["Корни ты знаешь из XIV раздела. Теперь найди их в русских словах, которые давно считаешь своими.","Английский хранит много латинского через французский. Некоторые слова изменились сильно.","Немецкий берёт латинские слова напрямую, часто почти без изменений."][i];
+  $("i-text").textContent=txt+" Слов: "+words.length+", раундов: "+S.rounds.length+".";
+  $("i-big").hidden=true;$("i-go").textContent="Начать уровень";$("i-go").onclick=function(){startRound(0)};
+  show("inter");
+}
+
+/* ---------- раунд ---------- */
+var R=null; /* состояние раунда */
+function startRound(k){
+  S.round=k;
+  var words=S.rounds[k];
+  var need=[];words.forEach(function(w){if(need.indexOf(w.root)<0)need.push(w.root)});
+  var extra=shuffle(ROOTKEYS.filter(function(r){return need.indexOf(r)<0})).slice(0,Math.max(2,6-need.length));
+  R={words:words,roots:shuffle(need.concat(extra)),sel:null,conns:[],cards:{},chips:{},left:words.length,att:{},hinted:{}};
+  var L=LEVELS[S.lv];
+  $("p-title").textContent="Уровень "+(S.lv+1)+". "+L.name;
+  $("p-round").textContent="Раунд "+(k+1)+" из "+S.rounds.length;
+  $("c-left").textContent=L.id==="ru"?"Русские слова":(L.id==="en"?"English words":"Deutsche Wörter");
+  var lf=$("left"),rt=$("right");lf.textContent="";rt.textContent="";
+  words.forEach(function(w){
+    var b=el("button","card");b.type="button";b.setAttribute("aria-pressed","false");
+    b.appendChild(el("b","",w.text));b.appendChild(el("em","",""));
+    b.addEventListener("click",function(){pick(w.id)});
+    R.cards[w.id]=b;R.att[w.id]=0;lf.appendChild(b);
+  });
+  R.roots.forEach(function(r){
+    var b=el("button","chip");b.type="button";
+    b.appendChild(el("b","",ROOTS[r][0]));b.appendChild(el("span","",ROOTS[r][1]));
+    b.addEventListener("click",function(){link(r)});
+    R.chips[r]=b;rt.appendChild(b);
+  });
+  $("next").hidden=true;$("hint").disabled=true;$("fact").hidden=true;
+  say("Выбери слово слева.","info");
+  tcap();show("play");paintTree();pills();
+  requestAnimationFrame(drawLines);
+}
+function tcap(){var n=0;for(var k in S.res)n++;$("tree-cap").textContent="Листьев на дереве: "+n+" из "+ALLW.length}
+function say(t,c){var s=$("say");s.textContent=t;s.className="say "+(c||"info")}
+function pick(id){
+  if(S.res[id])return;
+  R.sel=id;
+  R.words.forEach(function(w){R.cards[w.id].setAttribute("aria-pressed",String(w.id===id))});
+  $("hint").disabled=!!R.hinted[id];
+  var w=wordOf(id);
+  say(R.hinted[id]?("Подсказка: "+w.hint):"Теперь выбери латинский корень для слова «"+w.text+"».","info");
+}
+function wordOf(id){for(var i=0;i<ALLW.length;i++)if(ALLW[i].id===id)return ALLW[i]}
+function pointsFor(id,shown){
+  if(shown)return 0;
+  var base=[1,.5,.25][R.att[id]]||0;
+  return Math.max(0,base-(R.hinted[id]?.25:0));
+}
+function link(root){
+  if(R.sel===null){say("Сначала выбери слово слева.","info");return}
+  var id=R.sel,w=wordOf(id);
+  if(root===w.root){
+    var p=pointsFor(id,false);
+    done(id,p,false);
+    say("Верно! +"+fmt(p)+" "+plural(p),"good");
+  }else{
+    R.att[id]++;S.wrong[w.root]=(S.wrong[w.root]||0)+1;
+    var c={wid:id,root:root,cls:"bad"};R.conns.push(c);drawLines();
+    flash(R.cards[id]);flash(R.chips[root]);
+    setTimeout(function(){R.conns=R.conns.filter(function(x){return x!==c});drawLines()},700);
+    if(R.att[id]>=3){
+      done(id,0,true);
+      say("Три попытки позади. Правильный корень — "+ROOTS[w.root][0]+" ("+ROOTS[w.root][1]+"). Баллов за слово нет.","bad");
+    }else{
+      say("Не тот корень. Попыток осталось: "+(3-R.att[id])+".","bad");
+    }
+  }
+}
+function plural(p){var s=fmt(p);if(s==="1")return"балл";if(p===.5||p===.25)return"балла";return"баллов"}
+function flash(e){e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");setTimeout(function(){e.classList.remove("shake")},450)}
+function done(id,pts,shown){
+  var w=wordOf(id);
+  S.res[id]={pts:pts,shown:shown,att:R.att[id],hint:!!R.hinted[id]};
+  R.conns.push({wid:id,root:w.root,cls:shown?"shown":"ok"});
+  var c=R.cards[id];c.disabled=true;c.className="card "+(shown?"shown":"ok");c.setAttribute("aria-pressed","false");
+  c.lastChild.textContent=ROOTS[w.root][0];
+  R.sel=null;R.left--;$("hint").disabled=true;
+  $("fact-t").textContent=w.text+" — "+w.fact;$("fact").hidden=false;
+  paintTree();tcap();updStats();drawLines();
+  if(R.left===0){
+    var last=S.round>=S.rounds.length-1;
+    $("next").textContent=last?(S.lv>=2?"Показать итог":"Завершить уровень"):"Следующий раунд";$("next").hidden=false;$("next").focus({preventScroll:true});
+  }
+}
+function drawLines(){
+  var b=$("board"),svg=$("lines");if(!R||b.offsetParent===null)return;
+  var br=b.getBoundingClientRect(),h="";
+  svg.setAttribute("width",br.width);svg.setAttribute("height",br.height);
+  R.conns.forEach(function(c){
+    var a=R.cards[c.wid].getBoundingClientRect(),r=R.chips[c.root].getBoundingClientRect();
+    var x1=a.right-br.left,y1=a.top+a.height/2-br.top,x2=r.left-br.left,y2=r.top+r.height/2-br.top,dx=(x2-x1)/2;
+    h+='<path class="ln '+c.cls+'" d="M'+x1.toFixed(1)+','+y1.toFixed(1)+' C'+(x1+dx).toFixed(1)+','+y1.toFixed(1)+' '+(x2-dx).toFixed(1)+','+y2.toFixed(1)+' '+x2.toFixed(1)+','+y2.toFixed(1)+'"/>';
+  });
+  svg.innerHTML=h;
+}
+$("hint").addEventListener("click",function(){
+  if(!R||R.sel===null)return;var id=R.sel;
+  if(R.hinted[id])return;R.hinted[id]=true;
+  say("Подсказка: "+wordOf(id).hint,"info");$("hint").disabled=true;
+});
+$("next").addEventListener("click",function(){
+  var last=S.round>=S.rounds.length-1;
+  if(!last){startRound(S.round+1);return}
+  levelEnd();
+});
+
+/* ---------- конец уровня ---------- */
+function lvScore(i){var t=0;ALLW.forEach(function(w){if(w.lvl===LEVELS[i].id&&S.res[w.id])t+=S.res[w.id].pts});return t}
+function lvMax(i){return LEVELS[i].words.length}
+function levelEnd(){
+  var i=S.lv;
+  if(i>=2){finish();return}
+  $("i-title").textContent="Уровень "+(i+1)+" пройден";
+  $("i-text").textContent="Баллы за уровень: "+fmt(lvScore(i))+" из "+lvMax(i)+". Дальше: "+LEVELS[i+1].name.toLowerCase()+".";
+  $("i-big").textContent=fmt(lvScore(i))+" / "+lvMax(i);$("i-big").hidden=false;
+  $("i-go").textContent="Перейти к уровню "+(i+2);$("i-go").onclick=function(){enterLevel(i+1)};
+  S.lv=i+1;pills();S.lv=i;
+  show("inter");
+}
+
+/* ---------- итог ---------- */
+function hash5(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36).toUpperCase().padStart(5,"0").slice(-5)}
+function finish(){
+  S.end=Date.now();clearInterval(tickId);updStats();
+  S.lv=3;pills();
+  var sc=total(),ms=S.end-S.t0,d=new Date(S.end);
+  var run=1;try{run=(parseInt(localStorage.getItem("rl14-run"),10)||0)+1;localStorage.setItem("rl14-run",String(run))}catch(e){}
+  var code="RL14-"+(""+d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+"-"+pad(Math.round(sc*4))+"-"+hash5(S.name+S.t0+sc+Math.random());
+  $("f-name").textContent=S.name;
+  $("f-score").textContent=fmt(sc);$("f-time").textContent=clock(ms);$("f-run").textContent="№ "+run;
+  $("f-of").textContent="баллов из "+ALLW.length;var pc=sc/ALLW.length*100,v;
+  if(pc>=95)v="Блестяще! Латинские корни у тебя в руках.";
+  else if(pc>=80)v="Очень хорошо. Остались единичные неточности.";
+  else if(pc>=60)v="Хорошо, но часть корней стоит повторить.";
+  else if(pc>=40)v="Удовлетворительно. Выучи список и пройди игру ещё раз.";
+  else v="Пока слабо. Повтори латинский минимум и сыграй снова.";
+  $("f-verdict").textContent=v;
+  var lv=$("f-levels");lv.textContent="";
+  LEVELS.forEach(function(L,i){var r=el("div");r.appendChild(el("span","",(i+1)+". "+L.name));r.appendChild(el("b","",fmt(lvScore(i))+" / "+lvMax(i)));lv.appendChild(r)});
+  var work=$("f-work");work.textContent="";
+  var weak=ALLW.filter(function(w){return S.res[w.id]&&S.res[w.id].pts<1});
+  if(weak.length===0){var h=el("h3","","Ошибок нет");work.appendChild(h);work.appendChild(el("p","","Все слова с первой попытки и без подсказок."));}
+  else{
+    work.appendChild(el("h3","","Над чем поработать"));
+    var ul=el("ul");weak.slice(0,6).forEach(function(w){ul.appendChild(el("li","",w.text+" → "+ROOTS[w.root][0]+" ("+ROOTS[w.root][1]+")"))});
+    if(weak.length>6)ul.appendChild(el("li","","и ещё слов: "+(weak.length-6)));
+    work.appendChild(ul);
+    var rr=Object.keys(S.wrong).sort(function(a,b){return S.wrong[b]-S.wrong[a]}).slice(0,3);
+    if(rr.length){work.appendChild(el("p","","Повтори корни: "+rr.map(function(r){return ROOTS[r][0]+" — "+ROOTS[r][1]}).join("; ")+"."));work.lastChild.style.cssText="margin:6px 0 0;font-size:14px"}
+  }
+  $("f-code").textContent=code;
+  $("f-date").textContent=pad(d.getDate())+"."+pad(d.getMonth()+1)+"."+d.getFullYear()+", "+pad(d.getHours())+":"+pad(d.getMinutes());
+  show("final");
+}
+$("again").addEventListener("click",function(){S=null;R=null;clearInterval(tickId);paintTree();pills();updStats();show("start")});
+$("go").addEventListener("click",start);
+$("name").addEventListener("keydown",function(e){if(e.key==="Enter")start()});
+
+drawTree($("tree0"));drawTree($("tree1"));pills();
+window.addEventListener("resize",drawLines);
+if(window.ResizeObserver)new ResizeObserver(drawLines).observe($("board"));
+})();
+</script>
+</body>
+</html>
